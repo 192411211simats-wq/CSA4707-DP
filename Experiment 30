@@ -1,0 +1,68 @@
+import tensorflow as tf
+import numpy as np
+import matplotlib.pyplot as plt
+
+# Load MNIST dataset
+(x_train, _), (_, _) = tf.keras.datasets.mnist.load_data()
+
+x_train = x_train.astype("float32") / 255.0
+x_train = x_train.reshape(-1, 784)
+
+# Create Autoencoder
+encoder = tf.keras.Sequential([
+    tf.keras.layers.Input(shape=(784,)),
+    tf.keras.layers.Dense(128, activation="relu"),
+    tf.keras.layers.Dense(32, activation="relu")
+])
+
+decoder = tf.keras.Sequential([
+    tf.keras.layers.Input(shape=(32,)),
+    tf.keras.layers.Dense(128, activation="relu"),
+    tf.keras.layers.Dense(784, activation="sigmoid")
+])
+
+autoencoder = tf.keras.Sequential([encoder, decoder])
+
+autoencoder.compile(optimizer="adam", loss="mse")
+
+autoencoder.fit(x_train[:5000], x_train[:5000],
+                epochs=3, batch_size=128)
+
+# Generate reconstructed samples
+reconstructed = autoencoder.predict(x_train[:5])
+
+# Generate random samples
+random_samples = np.random.rand(5, 784)
+
+# Calculate errors
+mse = np.mean((x_train[:5] - reconstructed) ** 2)
+random_error = np.mean((x_train[:5] - random_samples) ** 2)
+
+print("Reconstruction MSE:", mse)
+print("Random Sample MSE:", random_error)
+
+# Compare images
+plt.figure(figsize=(10, 4))
+
+for i in range(5):
+    plt.subplot(2, 5, i + 1)
+    plt.imshow(x_train[i].reshape(28, 28), cmap="gray")
+    plt.title("Original")
+    plt.axis("off")
+
+    plt.subplot(2, 5, i + 6)
+    plt.imshow(reconstructed[i].reshape(28, 28), cmap="gray")
+    plt.title("Generated")
+    plt.axis("off")
+
+plt.tight_layout()
+plt.show()
+
+plt.bar(["Reconstruction", "Random"],
+        [mse, random_error])
+
+plt.title("Generative Model Evaluation")
+plt.ylabel("Mean Squared Error")
+plt.show()
+
+print("Model Comparison Completed!")
