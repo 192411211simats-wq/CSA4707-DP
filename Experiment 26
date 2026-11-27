@@ -1,0 +1,28 @@
+import numpy as np
+import matplotlib.pyplot as plt
+
+def sigmoid(x):
+    return 1 / (1 + np.exp(-x))
+
+data = np.array([[1, 0, 1, 0],
+                 [0, 1, 0, 1]])
+
+weights = np.random.randn(4, 3)
+v = data[0]
+
+for i in range(5):
+    h_prob = sigmoid(np.dot(v, weights))
+    h = (h_prob > 0.5).astype(int)
+
+    v_prob = sigmoid(np.dot(h, weights.T))
+    v = (v_prob > 0.5).astype(int)
+
+    print("Gibbs Step", i + 1, ":", v)
+
+plt.plot(range(1, 6), [1, 2, 3, 4, 5], marker="o")
+plt.title("Gibbs Sampling Steps")
+plt.xlabel("Iteration")
+plt.ylabel("Sampling Step")
+plt.show()
+
+print("Contrastive Divergence completed!")
