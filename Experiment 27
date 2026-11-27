@@ -1,0 +1,25 @@
+import numpy as np
+import matplotlib.pyplot as plt
+
+def sigmoid(x):
+    return 1 / (1 + np.exp(-x))
+
+data = np.random.rand(100, 6)
+
+w1 = np.random.randn(6, 4)
+w2 = np.random.randn(4, 2)
+
+hidden1 = sigmoid(np.dot(data, w1))
+hidden2 = sigmoid(np.dot(hidden1, w2))
+
+print("Input Shape:", data.shape)
+print("First Layer Shape:", hidden1.shape)
+print("Second Layer Shape:", hidden2.shape)
+
+plt.scatter(hidden2[:, 0], hidden2[:, 1])
+plt.title("DBN Representation Learning")
+plt.xlabel("Feature 1")
+plt.ylabel("Feature 2")
+plt.show()
+
+print("Deep Belief Network completed!")
